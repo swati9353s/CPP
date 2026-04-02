@@ -1,0 +1,1318 @@
+What is OOPs ?
+-> It stands for objent oriented programming language. It is basically a programming paradigm/technique in which everything revolves around objects. 
+   An object is something which has properties as well as functions. Why we use OOPs is because it mimicks real world objects. 
+   It increase the readablity, extensibility, manageability. OOPs is lego based programming.
+
+What is a Class ?
+-> It is user defined data type.
+
+What is a Object ?
+-> It a instance of a class.
+
+-> Incase, of an empty class if an object is instantiated then the sizeof(obj) will be 1 just to keep track of that obj/for its identification.
+
+Access Modifiers - Public, Protected, Private
+By default, if you don't mention anything then is private.
+
+If you want to access/modify the private data members of a class we make use of getters and setters. You can keep conditions while getting/setting 
+which improves security.   
+
+Static Allocation (Stack)
+
+Employee e;
+e.name;
+e.id;
+
+Dynamic Allocation (Heap)
+
+Employee* e = new Employee;
+e->name;
+(*e).id; -> Deferencing means accessing what is present in that memory location.
+
+In C++, static allocation happens at compile time and typically uses stack(for local variable) or data segment(for static and global variables) 
+memory. Stack has limited memory.
+The size must be known beforehand and lifetime is scope-bound or program-bound.
+
+Dynamic allocation happens at runtime from the heap using new or allocators. 
+It provides flexibility in size and lifetime control but requires proper ownership management to avoid leaks and undefined behavior.
+Heap has huge chunks of memory.
+In Dynamic memory allocation when we declare a Employee* e = new Employee; like this the ptr is stored on the stack which is pointing to a 
+memory allocated on the heap.
+
+Stack vs Heap ?
+Stack - It is a memory location where all local variables or statically allocated objects are present. It has less amount of memory.
+        Faster allocation and deallocation. Lifetime of object is scoped. There is no fragmentation in stack because allocating 
+		memory in stack is simple pointer arithmetic i.e to allocate memory you move the pointer ahead for deallocating you come back.
+Heap - It is a memory location where memory for dynamically created objects is allocated. It has huge amount of memory.
+       Slower allocation and deallocation. Lifetime of memory has to be managed by the programmer. There can be fragmentation on Heap because
+       on heap we allocate and deallocate random amounts of memory , allignment , lifetime of object is not fixed.
+
+What is Fragmentation ?
+It basically means you have sufficient amount of memory available but allocation fails because there is no single contigious block of
+memory available.	   
+
+Difference between a pointer and a reference ?
+
+Pointer - A pinter is basically a variable which stores an address. Pointer has its own memory. Can be uninitialized. Pointer can point to another variable.
+          Pointers can be null.
+Reference - It is an alias to an object. References have to be initialized while declaration only and once after initialization 
+            they cannot be changed. Must be initialized immediately.Reference cannot be reseated. References cannot be null.
+			
+int x = 10;
+int* p = &x;
+
+int x = 10;
+int& r = x;
+
+p -> stores address of x
+r -> is another name for x
+
+Undefined Behaviour
+int* p = nullptr;
+int& r = *p;   // dereferencing nullptr
+			
+
+RAII -> Resource aquistion is initialization. It basically binds the lifetime of the resource with lifetime of the object.
+        Lifetime of resource = Lifetime of object
+		As, soon as you go out of scope the object dies and accordingly the resource is also deleted using the dtor.
+		In case of raw pointers which are dynamically allocated, RAII is invalid since here the pointer owns the resource not 
+		the object and you have manually call delete and that is why we have smart pointers.
+		
+		
+int* p1=new int; -> Default initialization. Garbage value is stored.
+int* p2=new int(); -> Value initilization. Zero is stored.
+This concept is only for primitive data types like int, char etc. For used defined class both ways of declaration will be same.
+
+In modern C++, we avoid raw new/delete and rely on RAII-based abstractions like std::unique_ptr, std::shared_ptr, and STL containers.
+
+Exception Handling in C++ (try, throw, catch)
+
+Exception handling is a mechanism to handle runtime errors in a structured way.
+Instead of returning error codes, we throw exceptions.
+
+try {
+    // code that may throw an exception
+}
+catch (ExceptionType& e) {
+    // handler
+}
+
+#include <iostream>
+#include <stdexcept>
+
+int divide(int a, int b) {
+    if (b == 0) {
+        throw std::runtime_error("Division by zero");
+    }
+    return a / b;
+}
+
+int main() {
+    try {
+        int result = divide(10, 0);
+        std::cout << result;
+    }
+    catch (const std::runtime_error& e) {
+        std::cout << "Error: " << e.what();
+    }
+}
+catch (const std::exception& e)
+This is the generic standard exception handler.
+It catches:
+Any exception derived from std::exception
+Almost all standard exceptions inherit from this.
+
+Default ctor - no arguments, no return type. Invoked when obj is created. When you create your own custom ctor the defaultor ctor created 
+by compiler dies.
+
+Parameterised ctor - You can have multiple parameterised ctors just like function overloading. Important point to remember is as soon as you make a 
+parameterised ctor the default ctor created by compiler dies. So, if you provide a custom implementation of any parameterised ctor then 
+make sure you have default ctor also because default ctor generated my compiler is dead now.
+
+Copy ctor- A copy constructor is a constructor that initializes a new object using an existing object of the same class.
+In copy ctor you have send argument by reference so that it does not get stuck in infinite loop. Default copy ctor does shallow copy.
+
+#include<iostream>
+class Buffer
+{
+    public:
+    int size;
+    int* data;
+    
+    Buffer(int sz):size(sz)
+    {
+        data=new int[sz];
+        for(int i=0;i<sz;i++)
+        {
+            data[i]=i;
+        }
+    }
+    
+    Buffer(const Buffer& obj)
+    {
+        std::cout<<"Copy ctor"<<std::endl;
+        int sz=obj.size;
+        this->size=sz;
+        this->data=new int[sz];
+        
+        for(int i=0;i<sz;i++)
+        {
+            this->data[i]=1000;
+        }
+    }
+    
+    ~Buffer()
+    {
+        std::cout<<"Dtor"<<std::endl;
+        delete[] data;
+    }
+};
+
+int main()
+{
+    Buffer b1(100);
+    Buffer b2(b1);
+    
+    b1.data[10]=200;
+    
+    std::cout<<b1.data[10]<<std::endl;
+    std::cout<<b2.data[10]<<std::endl;
+    
+}
+
+Rule of 3 - Before C++11 if inside a class you have defined anyone of these three i.e - 
+1) Destructor
+2) Copy Constructor
+3) Copy Assignment Operator
+Then you most likely and explicitly have to define all the three because inside the dtor you are deleting the dynamically allocated memory 
+for any of the data member then you have make sure that you do deep copy in both Copy Constructor and Copy Assignment Operator to avoid 
+double deletion. Similarly if you have implemented Copy Constructor and Copy Assignment Operator that means you are doing deep copy then 
+you have delete the memory inside the dtor to avoid memory leak.
+
+Rule of 5 - From C++11 and onwards due to the introduction of move semantics this rule same into picture.
+
+Move constructor - It is used to transfer the ownership of the resources of one object to another object of the same class.
+                   Move constructors should be marked noexcept so that STL containers can safely use them during reallocation instead of falling back to expensive copy constructors i.e if 
+				   move copy constructor is not marked noexcept then in case of vectors it will use copy constructor because while resizing if move throws exception during resize. Vector becomes corrupted.
+				   In move copy constructor in the arguments we don't use const we are suppose to modify the state of the original object.
+				   
+Buffer(Buffer&& other) noexcept
+{
+    data = other.data;
+    size = other.size;
+
+    other.data = nullptr;
+    other.size = 0;
+}	
+
+Buffer b1(100);
+Buffer b2=std::move(b1);
+
+Here, std::move(b1); is equivalent to static_cast<T&&>(x) i.e it is used to convert an object to an rvalue reference which tells the compiler to treat x as a temporary object.
+lvalue reference T& 
+rvalue reference T&&
+
+What is lvalue and rvalue ?
+
+An lvalue is something which has a name and a memomory location.
+An rvalue is a temporary expression that does not have a persistent memory location and usually cannot appear on the left side of assignment.
+
+int x = 10;
+x → lvalue
+10 → rvalue
+
+Does std::move move the object?	
+No, std::move only casts the object to rvalue reference.   
+
+Initializer List - It is a part of the constructor which is executed before the constructor body executes. One important point is that in
+initializer list initialisation happens not assignment. 
+So, by using initializer list we save one extra constructor call.
+Class Employee
+{
+  int t; //Constructor is called 
+  Employee(int num)
+  {
+     t=num; //Copy Assignment Operator is called
+  }
+  
+  Employee(int num):t(num){} //Initializer List
+};
+
+Initializer list is mandatory for - 
+1) Const variables because they need to be initialized while construction only.
+2) Reference variables because they need to binded while construction only.
+3) To initialize objects which do not have a defaut ctor so we have to use the parameterised ctor only in the initializer list.
+4) An initializer list is used to initialize a base class before the derived class because of the order in which objects are constructed.
+🔹 1. Construction Order in Inheritance
+When you create an object of a derived class:
+Base class constructor runs first
+Then derived class constructor runs
+This order is mandatory because the derived class depends on the base class. 
+The base part must be fully constructed before the derived part can safely use it.
+
+this keyword -> Pointer to current object.
+static keyword - It creates a object which belongs to class and not the object.
+Static Functions/Data members - You do not have to create an object to access them. -> MyClass::salary = 25. Static function/objects do not
+have this keyword. Static functions can only access static data members.
+Staic is used whenver you require to count instances. It is used in singleton design pattern. It is used for utility functions i.e 
+Functions that do not depend on object data but belong to the class logically.
+
+Copy Assignment Operator - Copy assignment operator is used to assign one already constructed object to another already constructed object. 
+It must correctly handle self-assignment, resource cleanup, and deep copying when the class manages resources.
+
+It is used to copy one object to another already existing object. In this you have to take care of self assignment 
+and delete the already existing data. 
+Signature - MyClass& operator=(MyClass& obj)
+-> Return type is reference to same class, operator= is a special keyword which helps the compiler to recognize it as a Copy Assignment Operator, 
+   Argument we send my reference to avoid any overhead copy.
+   
+   Why is return of copy assignment operator a reference to same class ?
+   -> Because it supports assignment chaining.
+      a=b=c In this case, first (b=c) is handled if return type is not by reference then a copy of b will be created which will call the copy ctor
+	  and accordingly the dtor also has to be called for that copy.
+	  Also, to match built in type behaviour. C++ follows the principle that user defined types should behave like built-in types.
+	  
+   Copy and Swap Idiom - The Copy-and-Swap idiom is a C++ technique used to implement the copy assignment operator in a safe, clean, and 
+                         exception-safe way.	
+						 
+Copy and Swap Idiom 
+						 
+#include <iostream>
+#include <algorithm> // for std::swap
+
+class MyClass {
+private:
+    int* data;
+
+public:
+    // Constructor
+    MyClass(int value) {
+        data = new int(value);
+    }
+
+    // Copy constructor
+    MyClass(const MyClass& other) {
+        data = new int(*other.data);
+    }
+
+    // Destructor
+    ~MyClass() {
+        delete data;
+    }
+
+    // Swap function
+    void swap(MyClass& other) noexcept {
+        std::swap(data, other.data);
+    }
+
+    // Copy assignment operator (Copy-and-Swap idiom)
+    MyClass& operator=(MyClass other) {  // note: pass by value
+        swap(other);                     // swap with the copy
+        return *this;
+    }
+
+    void print() const {
+        std::cout << *data << std::endl;
+    }
+};
+						 
+Copy Assignment Operator						 
+	  
+#include <iostream>
+
+class Buffer {
+public:
+    int size;
+    int* data;
+
+    // Constructor
+    Buffer(int sz) : size(sz) {
+        data = new int[size];
+        for (int i = 0; i < size; i++) {
+            data[i] = i;
+        }
+    }
+
+    // Destructor - Crucial to prevent memory leaks!
+    ~Buffer() {
+        delete[] data;
+    }
+
+    // Copy Assignment Operator
+    Buffer& operator=(const Buffer& obj) {
+        std::cout << "Copy assignment operator called" << std::endl;
+
+        // 1. Check for self-assignment using addresses
+        if (this != &obj) {
+            std::cout << "Not self assignment" << std::endl;
+
+            // 2. Clean up existing resource
+            delete[] this->data;
+
+            // 3. Copy scalar values
+            this->size = obj.size;
+
+            // 4. Allocate new memory and copy data (Deep Copy)
+            this->data = new int[this->size];
+            for (int i = 0; i < this->size; i++) {
+                this->data[i] = obj.data[i];
+            }
+        }
+        return *this;
+    }
+};
+
+int main() {
+    Buffer b1(100);
+    Buffer b2(200);
+    
+    b2 = b1; // Triggers deep copy
+
+    b1.data[10] = 22; // Changing b1 does NOT affect b2
+
+    std::cout << "B1 Data is - " << b1.data[10] << std::endl; // Output: 22
+    std::cout << "B2 Data is - " << b2.data[10] << std::endl; // Output: 10
+    
+    return 0;
+}  
+
+Destructor - For static allocation objects the dtor is called automatically. For Dynamic allocation obj the dtor has to be called manually 
+             using delete keyword. If a class has atleast one virtual function then dtor should be virtual because through the base class pointer
+			 the correct derived class detor will be called.
+
+Shallow Copy - A shallow copy of an object copies the values of all member variables as-is, including pointers — meaning it copies the address,
+               not the data it points to. Both objects end up pointing to the same memory.
+			   
+Deep Copy - A deep copy creates a new copy of all the dynamically allocated memory and resources. So the two objects become completely 
+            independent, even if they started with the same data.
+
+Example of Array. 			   
+-> 
+
+Pillars of OOPs.
+
+1) Encapsulation - The binding together of data members and member functions. Using Class encapsulation is achieved. 
+                   Fully encapsulated class in which all data members are private.
+				   Advantages - Encapsulation is also called as Information hiding/Data Hiding.
+				                You can make the class Read-only by having only getters.
+								Makes Unit Testing easy.
+				   
+2) Inheritance - It is a concept in OOPs which allows the derived/child class to inherit the properties/methods from base/parent class. 
+                 Types - Single Inheritance , Multiple Inheritance, Multilevel Inheritance, Hierarchichal Inheritance, Hybrid Inheritance.
+				 Advantage - Code Reusability.
+				 
+3) Polymorphism - Poly means many morphism means forms. 
+                  Existing in many forms. Give real life example of one person being a father/son/husband etc.
+                  
+                  (1) Compile Polymorphism - You are aware of the different forms at compile time.
+                                             (i) Function Overloading - Two or more functions with the same name but different number of arguments, order of arguments, type of arguments.
+                                                                        Function Overloading cannot be done based on return type. For function overloading all the versions of the different 
+																		functions should belong to the same class.
+                                             (ii) Operator Overloading - Operator overloading in C++ is a feature that allows you to redefine 
+											                             the behavior of existing operators (like +, -, <<, ==, etc.) 
+																		 for user-defined types (classes/structs).
+																		 We require it so that user defined data types behave similar to primitive 
+																		 data types which increase code readablity.
+																		 Ex - 2+2=4 -> Similarly for user defined data types.
+																		 It is very important for STL because 
+                                                                    	 Syntax - ReturnType operator<> (){};
+							                 (iii) Function Hiding - A function present in the base class, and with the same name you have a function in the derived class but with a 
+											                         change in argument. In that case, you wouldn't be able call the base class function with the derived class obj because 
+																	 of function hiding.
+                  (2) Run Time Polymorphism - Everything will be decided at run time.
+                                             (i) Function Overiding - If inside a class there is even one virtual function then the compiler will 
+											                          generate one more data member for that class i.e _vptr and this pointer will
+																	  be pointing to a static array which will store addresses of all virtual functions
+																	  only. And accordingly the vtable look up will happen at runtime and the appropriate 
+																	  function will be called.
+																	  If there is virtual keyword then there will be late binding.
+																	  If there is no virtual keyword then there will be early binding.
+
+4) Abstraction - Showing only the relevant details to the end user and showing only the essential information.
+                 Also, called as implementation hiding.		
+
+Upcasting is safe because a derived class object contains all the members of the base class.
+Downcasting is unsafe because a base class object might not contain all the members of the derived class.
+Type safety is maintained by allowing a parent class object to hold a child class object, but not vice versa, to prevent runtime errors and undefined behavior
+
+Things to avoid - 
+1) if-else, switch since it increases cyclometric complexity
+2) Downcasting since its not safe
+3) Typechecking since it is anti abstraction
+
+A Good Coder writes code which is -
+       1) Reusable 
+       2) Extensible
+       3) Flexible  
+       4) Modeular
+       5) Stable	
+
+Constructor Call Order 
+1) Base class constructor is called first.
+2) Then Derived class constructor is called.
+
+Destructor Call Order
+1) Derived class destructor is called first.
+2) Then Base class destructor is called.
+
+Why this order?
+Construction: The base part of the object must be initialized before the derived part because the derived class builds on top of the base.
+Destruction: The derived class must clean up first since it may depend on resources that the base class manages.
+
+OOPs is basically lego based programming in which you make a number of modular classes which communicate with each other to form a system.	  
+
+SOLID Principles - 
+
+1) S - Single Responsibility Principle - Which means a class should have one and only one reason to change. The class should only have a single responsibility/job. The class should have only reason to change 
+                                         and remaining all should be removed from it.
+                                         Example: A userInfo class with addUser() , modifyUser(), deleteUser(), LogError().
+
+2) O - Open Closed Principle - This means that a entity should be closed for modification but open for extension. This makes sure that by adding any changes the existing functionality does not break 
+                               and assures a stable system.The goal is to reach a point which ensures that the core of your system does not break.
+							   It promotes the use of interfaces.
+                               Example: A paymentProcessor class with methods DebitPay() , creditPay() and now you have add an extra method UPIPay().
+                               Cyclometric complexity is basically the number of individual paths your code can have. 
+							   Recommended cyclometric complexity i.e Industry wide accepted is 10 per function. If it is greater it probably needs
+							   refactoring because you need will atleast those many testcases to test each and evry case. Reduced readablity.
+							   Refactoring can be done done using polymorphism.
+							   
+							   
+3) L - Liskov Substitution Principle - Any derived class should be able to substitute its parent class without any issues. The goal of LSP is 
+                                       to ensure that a subclass can stand for its superclass. Child class should be able to what the parent class
+									   can do.
+
+4) I - Interface Segregation Principle - Instead of creating fat and bulky interface you should create lean interfaces which are tailored 
+                                         for specific client needs as oppossed to creating all purpose Interfaces.		
+                                         Example: 		
+5) D - Dependency Inversion Principle - Never depend upon anything concrete(Class) always depend upon abstraction. Able to change implementation
+                                        easily without much modifications.										 
+
+Write a program to implement below -
+
+1) Class
+2) Objects and functions
+3) Static and Dynamic Allocation of objects
+4) Getters and setters
+5) Access Modifiers
+6) Default , Parameterised , Copy ctors (Both Shallow and Deep Copy)
+7) Copy Assignment Operators
+8) What is padding and greedy alignment , initialisation list , const functions ?
+
+Purpose of Initialization List
+
+Efficiency:
+Member variables are initialized directly with the given values. If you assign them inside the constructor body, they are first default-initialized, then assigned new values, which can be less efficient.
+
+Required for const and reference members:
+Const members and references must be initialized in the initialization list because they cannot be assigned values later inside the constructor body.
+
+Initialization of base classes:
+When using inheritance, the base class constructors are called via the initialization list.
+
+Initialization of members that don’t have default constructors:
+For members that are classes without a default constructor, you must initialize them in the initialization list.
+
+Why do we require UML Diagrams ?
+-> If you want to explain the working a huge software systems to a person possibly a ley man then there are two ways - Either you can writes
+   big paragraphs explaining the working of the application or you can use diagrams to explain it which is much more intuitive.
+
+What is UML Diagram ?
+-> UML Diagrams are visual representations used to describe the working of a software system. It describes both its static as well as 
+   dynamic behaviour.
+
+Why UML Diagram ?
+-> UML (Unified Modeling Language) diagrams are required primarily to visualize, specify, construct, and document the structure and behavior of a software system. UML diagrams provide 
+   a clear and graphical representation of how a system works—both its static structure (e.g., classes, objects) and dynamic behavior (e.g., interactions, processes).
+   UML serves as a blueprint for developers.
+   
+Types of UML Diagram ?
+1) Structural UML Diagrams (Static) - Class Diagrams 
+2) Behavioural UML Diagrams (Dynamic) - Sequence Diagrams
+
+Structural Design Pattern - Encapsulates the object creation process.
+
+Factory Design Pattern - It provides a mechanism for the creation of objects but actual object creation will be delegated to the subclasses.oyuhj 
+
+Simple Factory Pattern
+
+A Simple Factory centralizes object creation for a single product type using parameters. Not a GoF pattern. Easy to use but violates OCP.
+
+#include <iostream>
+#include <memory>
+using namespace std;
+
+// Product Interface
+class ICar {
+public:
+    virtual void Drive() = 0;
+    virtual ~ICar() = default;
+};
+
+// Concrete Products
+class Ferrari : public ICar {
+public:
+    void Drive() override { cout << "Driving Ferrari Car" << endl; }
+};
+
+class Lamborghini : public ICar {
+public:
+    void Drive() override { cout << "Driving Lamborghini Car" << endl; }
+};
+
+// Simple Factory
+class CarFactory {
+public:
+    static unique_ptr<ICar> CreateCar(const string& type) {
+        if (type == "Ferrari")
+            return make_unique<Ferrari>();
+        else if (type == "Lamborghini")
+            return make_unique<Lamborghini>();
+        return nullptr;
+    }
+};
+
+// Client Code
+int main() {
+    string type;
+    cout << "Enter car type (Ferrari / Lamborghini): ";
+    cin >> type;
+
+    auto car = CarFactory::CreateCar(type);
+    if (car) car->Drive();
+    else cout << "Unknown car type!" << endl;
+
+    return 0;
+}
+
+Notes:
+
+Single product (ICar)
+Uses if-else inside factory
+Not OCP-compliant
+
+Factory Method Pattern
+
+Factory Method defines an interface for creating an object but lets subclasses decide which concrete class to instantiate. 
+One product hierarchy, uses inheritance.
+
+#include <iostream>
+#include <memory>
+using namespace std;
+
+// Product Interface
+class ICar {
+public:
+    virtual void Drive() = 0;
+    virtual ~ICar() = default;
+};
+
+// Concrete Products
+class Ferrari : public ICar {
+public:
+    void Drive() override { cout << "Driving Ferrari Car" << endl; }
+};
+
+class Lamborghini : public ICar {
+public:
+    void Drive() override { cout << "Driving Lamborghini Car" << endl; }
+};
+
+// Factory Interface
+class IFactory {
+public:
+    virtual unique_ptr<ICar> CreateCar() = 0;
+    virtual ~IFactory() = default;
+};
+
+// Concrete Factories
+class FerrariFactory : public IFactory {
+public:
+    unique_ptr<ICar> CreateCar() override { return make_unique<Ferrari>(); }
+};
+
+class LamborghiniFactory : public IFactory {
+public:
+    unique_ptr<ICar> CreateCar() override { return make_unique<Lamborghini>(); }
+};
+
+// Client Code
+int main() {
+    string type;
+    cout << "Enter car type (Ferrari / Lamborghini): ";
+    cin >> type;
+
+    unique_ptr<IFactory> factory;
+    if (type == "Ferrari") factory = make_unique<FerrariFactory>();
+    else if (type == "Lamborghini") factory = make_unique<LamborghiniFactory>();
+    else { cout << "Unknown type!"; return 0; }
+
+    auto car = factory->CreateCar();
+    car->Drive();
+
+    return 0;
+}
+
+Notes:
+
+One product hierarchy (ICar)
+Delegates creation to subclasses
+Can be OCP-compliant if factory selection avoids if-else (e.g., registry)
+
+Abstract Factory Pattern
+
+Abstract Factory provides an interface to create families of related products without specifying concrete classes. Ensures product compatibility across a family.
+
+#include <iostream>
+#include <memory>
+using namespace std;
+
+// Product Interfaces
+class ICar {
+public:
+    virtual void Drive() = 0;
+    virtual ~ICar() = default;
+};
+
+class IBike {
+public:
+    virtual void Ride() = 0;
+    virtual ~IBike() = default;
+};
+
+// Concrete Products (Ferrari Family)
+class FerrariCar : public ICar {
+public:
+    void Drive() override { cout << "Driving Ferrari Car" << endl; }
+};
+
+class FerrariBike : public IBike {
+public:
+    void Ride() override { cout << "Riding Ferrari Bike" << endl; }
+};
+
+// Concrete Products (Lamborghini Family)
+class LamborghiniCar : public ICar {
+public:
+    void Drive() override { cout << "Driving Lamborghini Car" << endl; }
+};
+
+class LamborghiniBike : public IBike {
+public:
+    void Ride() override { cout << "Riding Lamborghini Bike" << endl; }
+};
+
+// Abstract Factory Interface
+class IFactory {
+public:
+    virtual unique_ptr<ICar> CreateCar() = 0;
+    virtual unique_ptr<IBike> CreateBike() = 0;
+    virtual ~IFactory() = default;
+};
+
+// Concrete Factories
+class FerrariFactory : public IFactory {
+public:
+    unique_ptr<ICar> CreateCar() override { return make_unique<FerrariCar>(); }
+    unique_ptr<IBike> CreateBike() override { return make_unique<FerrariBike>(); }
+};
+
+class LamborghiniFactory : public IFactory {
+public:
+    unique_ptr<ICar> CreateCar() override { return make_unique<LamborghiniCar>(); }
+    unique_ptr<IBike> CreateBike() override { return make_unique<LamborghiniBike>(); }
+};
+
+// Optional Factory Selector
+class AbstractFactory {
+public:
+    static unique_ptr<IFactory> CreateFactory(const string& type) {
+        if (type == "Ferrari") return make_unique<FerrariFactory>();
+        else if (type == "Lamborghini") return make_unique<LamborghiniFactory>();
+        return nullptr;
+    }
+};
+
+// Client Code
+int main() {
+    string brand;
+    cout << "Enter brand (Ferrari / Lamborghini): ";
+    cin >> brand;
+
+    auto factory = AbstractFactory::CreateFactory(brand);
+    if (!factory) { cout << "Unknown brand!"; return 0; }
+
+    auto car = factory->CreateCar();
+    auto bike = factory->CreateBike();
+
+    car->Drive();
+    bike->Ride();
+
+    return 0;
+}
+
+Notes:
+
+Multiple product hierarchies (ICar + IBike)
+Each factory produces multiple objects under the same brand family
+Follows OCP (adding a new brand = add new factory, no changes to client)
+
+
+Observer Design Pattern - It defines a one-to-many relationship between objects so that when one objects changes its state all of its
+                          dependents are notified.
+
+Strategy Design Pattern
+
+Definition: The Strategy Pattern is a behavioral design pattern that defines a family of algorithms, encapsulates each one as a separate class, 
+            and makes them interchangeable at runtime. It lets the algorithm vary independently from clients that use it.
+			
+Key Idea:Instead of hardcoding different behaviors (algorithms) inside a class, the strategy pattern allows selecting the algorithm 
+         dynamically by encapsulating them in different strategy classes.	
+		 It promotes the use of composition instead of inheritance.
+
+#include <iostream>
+#include <vector>
+#include <algorithm>
+
+// Strategy Interface
+class SortStrategy {
+public:
+    virtual void sort(std::vector<int>& data) = 0;
+    virtual ~SortStrategy() {}
+};
+
+// Concrete Strategy A: Bubble Sort
+class BubbleSort : public SortStrategy {
+public:
+    void sort(std::vector<int>& data) override {
+        std::cout << "Using Bubble Sort\n";
+        int n = data.size();
+        for (int i = 0; i < n - 1; ++i) {
+            for (int j = 0; j < n - i -1; ++j) {
+                if (data[j] > data[j+1]) {
+                    std::swap(data[j], data[j+1]);
+                }
+            }
+        }
+    }
+};
+
+// Concrete Strategy B: std::sort (Quick Sort)
+class QuickSort : public SortStrategy {
+public:
+    void sort(std::vector<int>& data) override {
+        std::cout << "Using Quick Sort (std::sort)\n";
+        std::sort(data.begin(), data.end());
+    }
+};
+
+// Context
+class Sorter {
+private:
+    SortStrategy* strategy;
+
+public:
+    Sorter(SortStrategy* strat = nullptr) : strategy(strat) {}
+
+    void setStrategy(SortStrategy* strat) {
+        strategy = strat;
+    }
+
+    void sortData(std::vector<int>& data) {
+        if (strategy)
+            strategy->sort(data);
+        else
+            std::cout << "No sorting strategy set.\n";
+    }
+};
+
+int main() {
+    std::vector<int> data = {5, 3, 8, 4, 2};
+
+    Sorter sorter;
+
+    BubbleSort bubble;
+    QuickSort quick;
+
+    sorter.setStrategy(&bubble);
+    sorter.sortData(data);
+
+    for (auto val : data)
+        std::cout << val << " ";
+    std::cout << "\n";
+
+    // Change strategy at runtime
+    data = {5, 3, 8, 4, 2};
+    sorter.setStrategy(&quick);
+    sorter.sortData(data);
+
+    for (auto val : data)
+        std::cout << val << " ";
+    std::cout << "\n";
+
+    return 0;
+}
+
+Practical Use Cases
+
+1) Sorting Algorithms: Allow switching between different sorting strategies based on input size or type.
+2) Compression Algorithms: Choose compression strategy (e.g., zip, gzip, bzip2) at runtime.
+3) Payment Methods: Select payment strategies (credit card, PayPal, cryptocurrency) dynamically in e-commerce.
+4) Authentication: Use different authentication mechanisms (OAuth, SAML, JWT).
+5) Navigation/Pathfinding: Choose different routing algorithms (Dijkstra, A*, BFS).
+6) File Parsing: Switch between different parsing algorithms (JSON, XML, CSV).		 
+
+Why Use Strategy Pattern Here?
+
+Open/Closed Principle: Adding a new payment method means adding a new class without changing existing code.
+Flexibility: Payment method can be chosen/changed at runtime.
+Clean Code: Avoids large conditional blocks (if/else) inside payment processing logic.
+Testability: Payment methods can be tested independently.
+
+Singleton Design Pattern - Singleton Design pattern basically ensures you can only make a single instance of a particular class. For, multithreaded applications we make use of mutexes to prevent race conditions. However, 
+in modern C++ Meyers Singleton(Lazy Initialization) is used since it is thread safe and does not require any locking overhead. But, disadvange is that even though we don't use it since it is static it will be create an object.
+-> Copy constructor and copy assignment operator are deleted in singleton design pattern do avoid any accidental creation of duplicate instances.
+-> A race conditions means when two or more threads try to access a shared data simultaneously and the output depends upon the timing of 
+   execution.
+-> Static data members are initialized even without object creation befor main() but static local variables are lazily initialized i.e 
+
+#include<iostream>
+#include<bits/stdc++.h>
+using namespace std;
+
+class Singleton
+{
+    private:
+    static Singleton* instance;
+    static mutex mtx;
+    
+    Singleton()
+    {
+        cout<<"Singleton instance created"<<endl;
+    }
+	
+	//Deleting copy constructor and copy assignment operator
+	Singleton(const Singleton&) = delete;
+    Singleton& operator=(const Singleton&) = delete;
+    
+    public:
+    static Singleton* getInstance()
+    {
+        if(instance==NULL)
+        {
+            lock_guard<mutex>lck(mtx);
+            if(instance==NULL)
+            {
+                instance = new Singleton();
+            }
+        }
+        return instance;
+    }
+    
+};
+
+Singleton* Singleton::instance = NULL;
+mutex Singleton::mtx;
+
+int main()
+{
+    Singleton* s1=Singleton::getInstance();
+    Singleton* s2=Singleton::getInstance();
+    
+    if(s1==s2)
+    {
+        cout<<"Success !!!";
+    }
+}
+
+
+
+Code for Eager Initialization
+
+#include<iostream>
+#include<bits/stdc++.h>
+using namespace std;
+
+class Singleton
+{
+    private:
+    static Singleton* instance;
+    
+    Singleton()
+    {
+        cout<<"Singleton instance created"<<endl;
+    }
+    
+    public:
+    static Singleton* getInstance()
+    {
+        return instance;
+    }
+    
+};
+
+Singleton* Singleton::instance = new Singleton();
+
+int main()
+{
+    Singleton* s1=Singleton::getInstance();
+    Singleton* s2=Singleton::getInstance();
+    
+    if(s1==s2)
+    {
+        cout<<"Success !!!";
+    }
+}
+
+Pros of Eager Initialization:
+
+Thread-safe by default – No need to worry about synchronization.
+Simple to implement – Fewer lines of code.
+No locking overhead – As there's no lazy loading.
+
+Cons of Eager Initialization:
+
+Resource wastage – Instance is created even if it's never used.
+No lazy loading – Can increase startup time or memory footprint.
+Less flexible – Can’t handle exceptions during construction easily.
+
+Practical Usecases - 
+1) Logging System : You usually want a single logger object writing to a file or console to avoid file access conflicts and ensure consistent
+                    formatting.
+2) Configuration Manager : Store global application settings (from config files, environment variables) in one centralized place, 
+                           accessible anywhere.	
+3) Database Connection Pool : Opening/closing DB connections is expensive. A singleton ensures reuse of a fixed number of connections.	
+
+Builder Design Pattern - Builder design pattern is basically used whenever you want to create a complex object which consists of a
+lot of parameters out of which some can be mandatory and some can be optional in a step by step manner. This leads to constructor
+overloading (i.e telescoping constructor) which is not ideal. Also, to check the validity of the object created. 
+
+When to Use the Builder Pattern ??
+
+1) When you want to create a complex object (with many parts or configurations).
+2) When the construction process must allow different representations.
+3) When you want to avoid a constructor with too many parameters (telescoping constructor anti-pattern).
+4) When object creation should be independent of how the parts are assembled.
+
+Structure of Builder Pattern
+
+Product: The complex object being built.
+Builder: Abstract interface for building parts of a product.
+ConcreteBuilder: Implements Builder interface, keeps track of the representation.
+Director: Constructs an object using the Builder interface.	
+Client: Who will send instructions to director for object creation.
+
+#include <iostream>
+#include <string>
+using namespace std;
+
+// Product
+class Computer {
+private:
+    string cpu;
+    string gpu;
+    int ram;
+    int storage;
+    string powerSupply;
+    string os;
+
+public:
+    void setCPU(const string& cpu) { this->cpu = cpu; }
+    void setGPU(const string& gpu) { this->gpu = gpu; }
+    void setRAM(int ram) { this->ram = ram; }
+    void setStorage(int storage) { this->storage = storage; }
+    void setPowerSupply(const string& psu) { this->powerSupply = psu; }
+    void setOS(const string& os) { this->os = os; }
+
+    void showConfiguration() const {
+        cout << "Computer Configuration:\n";
+        cout << "CPU: " << cpu << endl;
+        cout << "GPU: " << gpu << endl;
+        cout << "RAM: " << ram << " GB" << endl;
+        cout << "Storage: " << storage << " GB" << endl;
+        cout << "Power Supply: " << powerSupply << endl;
+        cout << "Operating System: " << os << endl;
+        cout << "---------------------------" << endl;
+    }
+};
+
+// Abstract Builder
+class ComputerBuilder {
+public:
+    virtual ~ComputerBuilder() {}
+
+    virtual void buildCPU() = 0;
+    virtual void buildGPU() = 0;
+    virtual void buildRAM() = 0;
+    virtual void buildStorage() = 0;
+    virtual void buildPowerSupply() = 0;
+    virtual void installOS() = 0;
+
+    virtual Computer* getComputer() = 0;
+};
+
+// Concrete Builder: Gaming PC
+class GamingComputerBuilder : public ComputerBuilder {
+private:
+    Computer* computer;
+
+public:
+    GamingComputerBuilder() {
+        computer = new Computer();
+    }
+
+    void buildCPU() override {
+        computer->setCPU("Intel Core i9");
+    }
+
+    void buildGPU() override {
+        computer->setGPU("NVIDIA RTX 4090");
+    }
+
+    void buildRAM() override {
+        computer->setRAM(32);
+    }
+
+    void buildStorage() override {
+        computer->setStorage(2000); // 2 TB SSD
+    }
+
+    void buildPowerSupply() override {
+        computer->setPowerSupply("850W Modular PSU");
+    }
+
+    void installOS() override {
+        computer->setOS("Windows 11 Pro");
+    }
+
+    Computer* getComputer() override {
+        return computer;
+    }
+};
+
+// Concrete Builder: Office PC
+class OfficeComputerBuilder : public ComputerBuilder {
+private:
+    Computer* computer;
+
+public:
+    OfficeComputerBuilder() {
+        computer = new Computer();
+    }
+
+    void buildCPU() override {
+        computer->setCPU("Intel Core i5");
+    }
+
+    void buildGPU() override {
+        computer->setGPU("Integrated Graphics");
+    }
+
+    void buildRAM() override {
+        computer->setRAM(16);
+    }
+
+    void buildStorage() override {
+        computer->setStorage(512);
+    }
+
+    void buildPowerSupply() override {
+        computer->setPowerSupply("450W PSU");
+    }
+
+    void installOS() override {
+        computer->setOS("Windows 10 Home");
+    }
+
+    Computer* getComputer() override {
+        return computer;
+    }
+};
+
+// Director
+class Director {
+private:
+    ComputerBuilder* builder;
+
+public:
+    void setBuilder(ComputerBuilder* builder) {
+        this->builder = builder;
+    }
+
+    Computer* buildComputer() {
+        builder->buildCPU();
+        builder->buildGPU();
+        builder->buildRAM();
+        builder->buildStorage();
+        builder->buildPowerSupply();
+        builder->installOS();
+        return builder->getComputer();
+    }
+};
+
+// Client
+int main() {
+    Director director;
+
+    // Build a Gaming PC
+    GamingComputerBuilder gamingBuilder;
+    director.setBuilder(&gamingBuilder);
+    Computer* gamingPC = director.buildComputer();
+    cout << "Gaming PC:\n";
+    gamingPC->showConfiguration();
+    delete gamingPC;
+
+    // Build an Office PC
+    OfficeComputerBuilder officeBuilder;
+    director.setBuilder(&officeBuilder);
+    Computer* officePC = director.buildComputer();
+    cout << "Office PC:\n";
+    officePC->showConfiguration();
+    delete officePC;
+
+    return 0;
+}
+
+
+
+
+Prototype Design Pattern - Prototype Pattern is a creational design pattern that lets you create new objects by cloning existing ones, 
+                           instead of creating them from scratch using constructors.
+
+It’s typically used when:
+1) Object creation is expensive
+2) Objects have complex configurations
+3) You need many similar instances	
+4) Object creation involves comples and expensive DB calls, network calls, disk access.					   
+
+Practical Example - Object Pools like thread pool.
+						   
+
+#include <iostream>
+#include <string>
+#include <unordered_map>
+using namespace std;
+
+// Prototype Interface
+class Document {
+public:
+    virtual ~Document() {}
+    virtual Document* clone() const = 0;
+    virtual void show() const = 0;
+};
+
+// Concrete Prototype: Text Document
+class TextDocument : public Document {
+private:
+    string title;
+    string author;
+    string font;
+    string content;
+
+public:
+    TextDocument(const string& title, const string& author, const string& font, const string& content)
+        : title(title), author(author), font(font), content(content) {}
+
+    // Copy constructor for cloning
+    TextDocument(const TextDocument& other)
+        : title(other.title), author(other.author), font(other.font), content(other.content) {}
+
+    Document* clone() const override {
+        return new TextDocument(*this); // deep copy
+    }
+
+    void show() const override {
+        cout << "[Text Document]" << endl;
+        cout << "Title: " << title << ", Author: " << author << ", Font: " << font << endl;
+        cout << "Content: " << content << endl;
+        cout << "---------------------------" << endl;
+    }
+
+    void setContent(const string& newContent) {
+        content = newContent;
+    }
+};
+
+// Concrete Prototype: Spreadsheet Document
+class SpreadsheetDocument : public Document {
+private:
+    string title;
+    string author;
+    int rows;
+    int columns;
+
+public:
+    SpreadsheetDocument(const string& title, const string& author, int rows, int columns)
+        : title(title), author(author), rows(rows), columns(columns) {}
+
+    // Copy constructor for cloning
+    SpreadsheetDocument(const SpreadsheetDocument& other)
+        : title(other.title), author(other.author), rows(other.rows), columns(other.columns) {}
+
+    Document* clone() const override {
+        return new SpreadsheetDocument(*this);
+    }
+
+    void show() const override {
+        cout << "[Spreadsheet Document]" << endl;
+        cout << "Title: " << title << ", Author: " << author
+             << ", Size: " << rows << "x" << columns << endl;
+        cout << "---------------------------" << endl;
+    }
+};
+
+// Registry (Prototype Factory)
+class DocumentRegistry {
+private:
+    unordered_map<string, Document*> prototypes;
+
+public:
+    void registerPrototype(const string& key, Document* prototype) {
+        prototypes[key] = prototype;
+    }
+
+    Document* createDocument(const string& key) const {
+        auto it = prototypes.find(key);
+        if (it != prototypes.end()) {
+            return it->second->clone(); // return new copy
+        }
+        return nullptr;
+    }
+
+    ~DocumentRegistry() {
+        for (auto& pair : prototypes) {
+            delete pair.second;
+        }
+    }
+};
+
+// Client
+int main() {
+    DocumentRegistry registry;
+
+    // Register default templates
+    registry.registerPrototype("text", new TextDocument("Untitled", "Admin", "Arial", "Lorem ipsum..."));
+    registry.registerPrototype("sheet", new SpreadsheetDocument("Budget 2025", "Finance Dept", 20, 10));
+
+    // Clone a text document
+    Document* doc1 = registry.createDocument("text");
+    doc1->show();
+
+    // Clone and customize another text document
+    TextDocument* doc2 = dynamic_cast<TextDocument*>(registry.createDocument("text"));
+    if (doc2) {
+        doc2->setContent("Custom content in cloned text document.");
+        doc2->show();
+    }
+
+    // Clone a spreadsheet document
+    Document* sheet = registry.createDocument("sheet");
+    sheet->show();
+
+    // Cleanup
+    delete doc1;
+    delete doc2;
+    delete sheet;
+
+    return 0;
+}
+				   

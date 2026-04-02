@@ -1,0 +1,347 @@
+1) Can you have virtual functions inside a constructor and destructor ?
+Ans - Yes, you can have virtual functions inside constructors and destructors but they won't behave polymorphically since dynamic dispatch
+      won't work. Golden rule - Don't call virtual functions from constructors and destructors.
+	  
+Example 1 :
+#include <iostream>
+using namespace std;
+
+class Base {
+public:
+    Base() {
+        cout << "Base constructor\n";
+        display();   // virtual function call
+    }
+
+    virtual void display() {
+        cout << "Base display\n";
+    }
+};
+
+class Derived : public Base {
+public:
+    Derived() {
+        cout << "Derived constructor\n";
+    }
+
+    void display() override {
+        cout << "Derived display\n";
+    }
+};
+
+int main() {
+    Derived d;
+}
+
+Output:
+Base constructor
+Base display
+Derived constructor	  
+	  
+Reason - 
+Because when the Base constructor runs, the Derived object is not constructed yet.
+Object construction order:
+Base constructor runs
+Derived constructor runs
+During the Base constructor execution, the object is treated as a Base object, so the Base version of the virtual function is called.
+
+Example 2 -
+
+class Base {
+public:
+    virtual ~Base() {
+        cout << "Base destructor\n";
+        display();
+    }
+
+    virtual void display() {
+        cout << "Base display\n";
+    }
+};
+
+class Derived : public Base {
+public:
+    ~Derived() {
+        cout << "Derived destructor\n";
+    }
+
+    void display() override {
+        cout << "Derived display\n";
+    }
+};
+
+int main() {
+    Base* b = new Derived();
+    delete b;
+}
+
+Output:
+Derived destructor
+Base destructor
+Base display
+
+Reason:
+Destruction order:
+Derived destructor runs
+Base destructor runs
+By the time Base destructor runs, the Derived part is already destroyed, so the object behaves like a Base object again.
+
+During construction/destruction:
+The vtable pointer is adjusted-
+The object is not fully constructed or already partially destroyed
+Calling a derived virtual function could access uninitialized or destroyed data, leading to undefined behavior.
+So C++ safely calls the current class implementation.
+
+2) Can a constructor/destructor be virtual ?
+Ans- Constructors cannot be virtual because the object is not fully constructed yet and the virtual table mechanism requires 
+     a fully constructed object.
+	  
+	 If a class is intended to be used polymorphically (base pointer to derived object), the destructor must be virtual.
+
+3) Can we have pure virtual constructors/destructors ?
+Ans - C++ does not allow pure virtual constructors because constructors cannot be virtual. Because, for virtual dispatch to work you should have 
+      the vptr and vtable. But, they will created only when the object is fully created.
+      However, C++ allows pure virtual destructors, but they must still have a definition because the base destructor 
+	  is always called during object destruction.
+
+4) Can a pure virtual function be called from a constructor/destructor ?
+Ans- Yes, a pure virtual function can technically be called from a constructor or destructor, but it leads to 
+     dangerous behavior. Usually it results in a runtime error unless the base class provides an implementation.
+	 
+Example 1
+	 
+#include <iostream>
+using namespace std;
+
+class Base {
+public:
+    Base() {
+        cout << "Base constructor\n";
+        show();   // pure virtual call
+    }
+
+    virtual void show() = 0;
+};
+
+class Derived : public Base {
+public:
+    Derived() {
+        cout << "Derived constructor\n";
+    }
+
+    void show() override {
+        cout << "Derived show\n";
+    }
+};
+
+int main() {
+    Derived d;
+}
+
+Output - 
+pure virtual method called
+terminate called without an active exception
+
+Reason -
+1. Base constructor starts
+2. show() is called
+3. Derived object not constructed yet
+
+During construction:
+Virtual dispatch does not go to derived class
+It tries to call Base::show()
+But Base has no implementation. If you have provided a implementation then it will executed.
+
+Example 2-
+.
+#include <iostream>
+using namespace std;
+
+class Base {
+public:
+    virtual ~Base() {
+        cout << "Base destructor\n";
+        show();   // pure virtual call
+    }
+
+    virtual void show() = 0;
+};
+
+class Derived : public Base {
+public:
+    ~Derived() {
+        cout << "Derived destructor\n";
+    }
+
+    void show() override {
+        cout << "Derived show\n";
+    }
+};
+
+int main() {
+    Base* obj = new Derived();
+    delete obj;
+}
+
+Reason -
+
+1. Derived destructor executes
+2. Derived part destroyed
+3. Base destructor runs
+4. show() called
+
+Now:
+Derived part no longer exists
+Call resolves to Base::show()
+But Base implementation does not exist leads to Runtime error.
+
+
+5) Can pure virtual functions have implementation ?
+Ans - Yes, pure virtual functions can have implementations. But, still the class will behave as a abstract class only i.e 
+      you can't create objects of that class. They are used whenever you want to provide a common implementation but still  
+	  force the child classes to overide.
+
+Example -
+
+#include <iostream>
+using namespace std;
+
+class Base {
+public:
+    virtual void display() = 0;   // pure virtual
+};
+
+void Base::display() {            // implementation
+    cout << "Base implementation\n";
+}
+
+class Derived : public Base {
+public:
+    void display() override {
+	    Base::display();
+        cout << "Derived implementation\n";
+    }
+};
+
+int main() {
+    Derived d;
+    d.display();
+}	  
+
+Output-
+Base implementation
+Derived implementation
+
+6) What is perfect forwarding ?
+
+7) When will Move Constructor NOT be called?
+Ans - A move constructor is used when an object is initialized from an rvalue (temporary object).
+Example - 
+
+class A {
+public:
+    A() {}
+    A(const A&) { std::cout << "Copy\n"; }
+    A(A&&) { std::cout << "Move\n"; }
+};
+
+A create() {
+    A obj;
+    return obj;
+}
+
+int main() {
+    A a = create();
+}
+
+You might expect move constructor here.
+But sometimes neither copy nor move is called.
+Move constructor will NOT be called when:
+
+1️) RVO / NRVO occurs. From C++17 it is guranteed.
+2️) Copy elision happens. 
+3️) Object is const. Move constructor expects non-const rvalue reference. If object is const then it will fallback on copy constructor.
+4️) Move constructor is deleted. Then compiler will fallback on copy constructor.
+5️) Move constructor doesn't exist. Then compiler will fallback on copy constructor.
+
+
+
+8) What is RVO/NRVO (Return Value Optimization) ?
+9) What is copy elison ?
+
+10) How many vtables and vptrs will be there inacse of Multiple Inheritance ?
+Ans - Each polymorphic subclass will contribute its own vptr and vtable. So, Therefore a derived class object may have multiple 
+      vptrs pointing to different vtables corresponding to each base subobject.
+Example - 
+class A {
+public:
+    virtual void f();
+};
+
+class B {
+public:
+    virtual void g();
+};
+
+class C : public A, public B {
+public:
+    void f() override;
+    void g() override;
+};
+
+-> 
+A has a vtable
+B has a vtable
+C has two vtables (one for each base subobject)
+
+vtable_A
+vtable_B
+vtable_A_in_C
+vtable_B_in_C
+
+11) Why were lvalue and rvalue introduced ?
+Ans - The lvalue–rvalue distinction became crucial in C++11 to enable move semantics. By identifying temporary objects (rvalues), 
+      the language allows transferring ownership of resources instead of performing expensive deep copies.
+	  
+12) What is virtual Inheritance ?
+Ans - It is basically a mechanism in C++ which is used to ensure that you only have single copy of the base class in the derived class
+      when multiple inheritance is involved. Used to solve the famous diamond problem. It solves this my introducing a virtual base pointer(vbptr)
+      in the derived class so the most derived class has a single copy of the base class.
+
+Example:
+class A{ int x; };
+class B : virtual public A { };
+
+class C : virtual public A { };
+
+class D : public B, public C { };
+
+D object
+ ├─ B part
+ │   └─ vbptr → points to shared A
+ ├─ C part
+ │   └─ vbptr → points to shared A
+ └─ A object	  
+ 
+So, when accessing x of class A:
+B → vbptr → A → x
+C → vbptr → A → x
+Both reach the same A.
+
+Constructor Order in Virtual Inheritance - 
+D obj;-> A B C D
+The most derived class calls the base.
+
+Q1: Why is virtual inheritance required?
+Answer:To avoid multiple copies of a base class in diamond inheritance.
+
+Q2: Who constructs the virtual base class?
+Answer:Most derived class.
+
+Q3: Does virtual inheritance increase object size?
+Answer:Yes, because of vbptr.
+
+Q4: Will A constructor be called twice?
+Answer: Yes, without virtual inheritance.
+        No, with virtual inheritance.
+ 
